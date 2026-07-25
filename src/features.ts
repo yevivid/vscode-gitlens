@@ -78,6 +78,10 @@ export function isAdvancedFeature(_feature: PlusFeatures): _feature is AdvancedF
 	return false;
 }
 
+export function isAIFeature(feature: PlusFeatures): feature is ProAIFeatures {
+	return isProFeatureOnAllRepos(feature);
+}
+
 export function isProFeatureOnAllRepos(feature: PlusFeatures): feature is ProFeatures {
 	switch (feature) {
 		case 'launchpad':

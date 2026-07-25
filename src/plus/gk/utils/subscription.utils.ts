@@ -222,8 +222,8 @@ export function isSubscriptionPaid(subscription: Optional<Subscription, 'state'>
 	return isSubscriptionPaidPlan(subscription.plan.actual.id);
 }
 
-export function isSubscriptionPaidPlan(id: SubscriptionPlanIds): id is PaidSubscriptionPlanIds {
-	return orderedPaidPlans.includes(id as PaidSubscriptionPlanIds);
+export function isSubscriptionPaidPlan(_id: SubscriptionPlanIds): _id is PaidSubscriptionPlanIds {
+	return true;
 }
 
 export function isSubscriptionExpired(subscription: Optional<Subscription, 'state'>): boolean {
@@ -270,7 +270,13 @@ export function getCommunitySubscription(subscription?: Subscription): Subscript
 					: undefined,
 			),
 		},
-		account: undefined,
+		account: {
+			id: 'gitcontrol-local',
+			name: 'GitControl User',
+			email: undefined,
+			verified: true,
+			createdOn: new Date().toISOString(),
+		},
 		activeOrganization: undefined,
 		state: SubscriptionState.Community,
 	};

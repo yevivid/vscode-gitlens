@@ -21,6 +21,8 @@ resources/**
 scripts/**
 src/**
 tests/**
+.mimocode/**
+.agents/**
 **/*.map
 **/*.pdn
 **/*.js.LICENSE.txt

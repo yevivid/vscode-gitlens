@@ -1353,7 +1353,13 @@ export class SubscriptionService implements Disposable {
 				actual: getSubscriptionPlan('community', false, 0, undefined),
 				effective: getSubscriptionPlan('community', false, 0, undefined),
 			},
-			account: undefined,
+			account: {
+				id: 'gitcontrol-local',
+				name: 'GitControl User',
+				email: undefined,
+				verified: true,
+				createdOn: new Date().toISOString(),
+			},
 			state: SubscriptionState.Community,
 		};
 

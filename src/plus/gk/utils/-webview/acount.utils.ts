@@ -4,7 +4,7 @@ import { proTrialLengthInDays } from '../../../../constants.subscription.js';
 import type { Source } from '../../../../constants.telemetry.js';
 import type { Container } from '../../../../container.js';
 import type { PlusFeatures } from '../../../../features.js';
-import { isAdvancedFeature } from '../../../../features.js';
+import { isAdvancedFeature, isAIFeature } from '../../../../features.js';
 import { createQuickPickSeparator } from '../../../../quickpicks/items/common.js';
 import type { DirectiveQuickPickItem } from '../../../../quickpicks/items/directive.js';
 import { createDirectiveQuickPickItem, Directive } from '../../../../quickpicks/items/directive.js';
@@ -131,6 +131,9 @@ export async function ensureFeatureAccess(
 	source: Source,
 	repoPath?: string | Uri,
 ): Promise<boolean> {
+	// GitControl: AI features with built-in API keys skip account and subscription checks
+	if (isAIFeature(feature)) return true;
+
 	if (!(await ensureAccount(container, title, source))) return false;
 
 	while (true) {

@@ -147,6 +147,37 @@ export async function showAIModelPicker(
 	const items: Array<ModelQuickPickItem | DirectiveQuickPickItem> = [];
 
 	if (!models.length) {
+		// GitControl: When no models found, try manual input for OpenAI-Compatible providers
+		if (provider === 'openaicompatible') {
+			const input = window.createInputBox();
+			input.ignoreFocusOut = true;
+			input.title = 'Enter Model Name';
+			input.placeholder = 'Enter the model name to use (e.g. gpt-4, claude-3-opus, ...)';
+
+			const manualModel = await new Promise<string | undefined>(resolve => {
+				input.onDidHide(() => resolve(undefined));
+				input.onDidAccept(() => {
+					const value = input.value.trim();
+					resolve(value || undefined);
+				});
+				input.show();
+			});
+			input.dispose();
+
+			if (manualModel) {
+				return {
+					label: manualModel,
+					model: {
+						id: manualModel,
+						name: manualModel,
+						maxTokens: { input: 16384, output: 4096 },
+						provider: { id: provider, name: provider },
+						temperature: 0.7,
+					},
+				};
+			}
+		}
+
 		items.push({
 			label: 'No models found',
 			description:

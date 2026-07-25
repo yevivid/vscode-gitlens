@@ -5,7 +5,15 @@ import { isAzureUrl } from '../utils/ai.utils.js';
 import { OpenAICompatibleProviderBase } from './openAICompatibleProviderBase.js';
 
 type OpenAICompatibleModel = AIModel<typeof provider.id>;
-const models: OpenAICompatibleModel[] = openAIModels(provider);
+const fallbackModels: OpenAICompatibleModel[] = openAIModels(provider);
+
+function deriveModelsUrl(chatUrl: string): string {
+	const url = new URL(chatUrl);
+	// Strip trailing /chat/completions, /v1/chat/completions, etc.
+	const pathname = url.pathname.replace(/\/v\d*\/chat\/completions\/?$/i, '').replace(/\/chat\/completions\/?$/i, '');
+	url.pathname = `${pathname.endsWith('/') ? pathname.slice(0, -1) : pathname}/v1/models`;
+	return url.toString();
+}
 
 export class OpenAICompatibleProvider extends OpenAICompatibleProviderBase<typeof provider.id> {
 	readonly id = provider.id;
@@ -16,8 +24,39 @@ export class OpenAICompatibleProvider extends OpenAICompatibleProviderBase<typeo
 		keyValidator: /(?:sk-)?[a-zA-Z0-9]{32,}/,
 	};
 
-	getModels(): Promise<readonly AIModel<typeof provider.id>[]> {
-		return Promise.resolve(models);
+	private _models: readonly AIModel<typeof provider.id>[] | undefined;
+
+	async getModels(): Promise<readonly AIModel<typeof provider.id>[]> {
+		if (this._models != null) return this._models;
+
+		const cfg = this.context.getProviderConfig(this.id);
+		const url = cfg.url;
+		if (!url) return fallbackModels;
+
+		try {
+			const modelsUrl = deriveModelsUrl(url);
+			const rsp = await this.context.fetch(modelsUrl, {
+				method: 'GET',
+				headers: { Accept: 'application/json' },
+			});
+			if (!rsp.ok) return fallbackModels;
+
+			const data = (await rsp.json()) as { data?: Array<{ id: string }> };
+			if (!data.data?.length) return fallbackModels;
+
+			this._models = data.data.map(
+				(m): AIModel<typeof provider.id> => ({
+					id: m.id,
+					name: m.id,
+					maxTokens: { input: 16384, output: 4096 },
+					provider: { id: provider.id, name: provider.name },
+					temperature: 0.7,
+				}),
+			);
+			return this._models;
+		} catch {
+			return fallbackModels;
+		}
 	}
 
 	protected getUrl(_model?: AIModel<typeof provider.id>): string | undefined {

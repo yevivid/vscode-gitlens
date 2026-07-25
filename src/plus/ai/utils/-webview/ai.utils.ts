@@ -23,7 +23,7 @@ import type { OrgAIConfig, OrgAIProvider } from '../../../gk/models/organization
 import { ensureAccountQuickPick } from '../../../gk/utils/-webview/acount.utils.js';
 import type { AIResponse, AIResultContext } from '../../aiProviderService.js';
 
-export async function ensureAccount(container: Container, silent: boolean): Promise<boolean> {
+export async function _ensureAccount(container: Container, silent: boolean): Promise<boolean> {
 	const result = await ensureAccountQuickPick(
 		container,
 		createDirectiveQuickPickItem(Directive.Noop, undefined, {
@@ -37,6 +37,12 @@ export async function ensureAccount(container: Container, silent: boolean): Prom
 	if (!result && !silent) throw new CancellationError();
 
 	return result;
+}
+
+// GitControl: Skip GK account check entirely - AI providers with built-in API keys don't need it
+// eslint-disable-next-line @typescript-eslint/require-await
+export async function ensureAccount(_container: Container, _silent: boolean): Promise<boolean> {
+	return true;
 }
 
 export async function getOrPromptApiKey(

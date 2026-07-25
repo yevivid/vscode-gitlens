@@ -411,9 +411,12 @@ export class WalkthroughOpenAiCustomInstructionsSettings extends GlCommandBase {
 			type: 'command',
 			name: 'open/ai-custom-instructions-settings',
 			command: 'workbench.action.openSettings',
-			detail: '@ext:eamodio.gitlens gitlens.ai custom instructions',
+			detail: '@ext:yinianvivid.gitcontrol gitlens.ai custom instructions',
 		});
-		executeCoreCommand('workbench.action.openSettings', '@ext:eamodio.gitlens gitlens.ai custom instructions');
+		executeCoreCommand(
+			'workbench.action.openSettings',
+			'@ext:yinianvivid.gitcontrol gitlens.ai custom instructions',
+		);
 	}
 }
 
